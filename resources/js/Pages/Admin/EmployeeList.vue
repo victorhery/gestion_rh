@@ -44,6 +44,23 @@ const deleteEmployee = (employee) => {
         });
     }
 };
+// Fonction pour déclencher la suppression
+const confirmDelete = (id) => {
+    if (confirm("Voulez-vous vraiment supprimer cet employé ?")) {
+        router.delete(`/admin/employees/${id}`, {
+            preserveScroll: true,
+            onSuccess: () => {
+                // Optionnel : message de succès
+            }
+        });
+    }
+};
+// Fonction pour rediriger vers la modification
+const editEmployee = (employee) => {
+    // Redirige vers la page d'édition avec l'ID
+    router.get(`/admin/employees/${employee.id}/edit`);
+};
+
 </script>
 
 <template>
@@ -81,7 +98,7 @@ const deleteEmployee = (employee) => {
                     <template #body="slotProps">
                         <select 
                             v-model="slotProps.data.user.role" 
-                            @change="updateRole(slotProps.data.slotProps ? slotProps.data : slotProps.data)"
+                            @change="updateRole(slotProps.data)"
                             class="text-sm border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                             :disabled="slotProps.data.user.id === page.props.auth.user.id"
                         >
@@ -95,7 +112,11 @@ const deleteEmployee = (employee) => {
                 <Column header="Actions">
                     <template #body="slotProps">
                         <div class="flex gap-2">
-                            <Button icon="pi pi-pencil" severity="success" rounded outlined size="small" />
+                            <Button icon="pi pi-pencil" 
+                            severity="success" rounded outlined 
+                            class="p-button-rounded p-button-info p-button-text"
+                            @click="editEmployee(slotProps.data)"
+                            size="small" />
                             
                             <Button 
                                 icon="pi pi-trash" 
@@ -103,6 +124,7 @@ const deleteEmployee = (employee) => {
                                 rounded 
                                 outlined 
                                 size="small"
+                                class="p-button-rounded p-button-danger p-button-text"
                                 @click="deleteEmployee(slotProps.data)"
                                 :disabled="slotProps.data.user.id === page.props.auth.user.id"
                             />

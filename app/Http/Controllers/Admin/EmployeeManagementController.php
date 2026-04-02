@@ -21,26 +21,36 @@ class EmployeeManagementController extends Controller
             'employees' => Employee::with('user')->get()
         ]);
     }
+    public function edit(Employee $employee)
+{
+    return Inertia::render('Admin/EmployeeEdit', [
+        'employee' => $employee->load('user'), // On charge aussi les infos de l'utilisateur
+    ]);
+}
 
-   public function updateRole(Request $request, $id)
+   // Pour enregistrer les modifications
+    public function update(Request $request, Employee $employee)
     {
-        $user = User::findOrFail($id);
-        
-        // Au lieu de auth()->user(), on utilise la Facade Auth :
-        $auth = Auth::user();
-
-        // On vérifie si l'utilisateur est admin
-        if ($auth && $auth->role !== 'admin') {
-            abort(403, 'Action non autorisée');
-        }
-
-        $validated = $request->validate([
-            'role' => 'required|in:admin,rh,employe'
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $employee->user_id,
+            'department' => 'nullable|string',
+            'post' => 'nullable|string',
         ]);
 
-        $user->update($validated);
+        // Mise à jour de l'utilisateur (Identity)
+        $employee->user->update([
+            'name' => $request->name,
+            'email' => $request->email,
+        ]);
 
-        return back();
+        // Mise à jour de l'employé (Métier)
+        $employee->update([
+            'department' => $request->department,
+            'post' => $request->post,
+        ]);
+
+        return redirect()->route('admin.employees.index')->with('success', 'Employé mis à jour.');
     }
     public function destroy($id)
     {

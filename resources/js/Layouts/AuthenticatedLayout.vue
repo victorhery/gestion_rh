@@ -1,6 +1,7 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import { LayoutDashboard, Users, FileText, Settings, LogOut } from 'lucide-vue-next';
+import { ClipboardList } from 'lucide-vue-next';
 </script>
 
 <template>
@@ -24,6 +25,20 @@ import { LayoutDashboard, Users, FileText, Settings, LogOut } from 'lucide-vue-n
                     class="flex items-center gap-3 p-3 rounded-lg hover:bg-indigo-800 transition">
                     <Users :size="20" />
                     <span>Gestion Employés</span>
+                </Link>
+                
+                <Link v-if="$page.props.auth.user.role !== 'employe'"
+                    :href="route('admin.attendances.index')" 
+                    :class="{'bg-indigo-800': $page.component === 'Admin/AttendanceList'}"
+                    class="flex items-center gap-3 p-3 rounded-lg hover:bg-indigo-800 transition">
+                    <Calendar :size="20" /> <span><i class="pi pi-calendar mr-2"></i>Suivi Présences</span>
+                </Link>
+                <Link v-if="$page.props.auth.user.role !== 'employe'"
+                    :href="route('admin.leaves.index')" 
+                    :class="{'bg-indigo-800': $page.component === 'Admin/LeaveList'}"
+                    class="flex items-center gap-3 p-3 rounded-lg hover:bg-indigo-800 transition">
+                    <ClipboardList :size="20" />
+                    <span>Gestion Congés</span>
                 </Link>
 
                 <Link :href="route('profile.employee.edit')" 
